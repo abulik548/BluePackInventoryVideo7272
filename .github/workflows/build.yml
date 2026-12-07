@@ -1,0 +1,35 @@
+name: Build BluePack Mod
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Extract project
+        run: |
+          unzip -q BluePackInventoryVideo_AutoBuild.zip -d project
+          find project -name build.gradle
+
+      - name: Build mod
+        run: |
+          cd "$(dirname "$(find project -name build.gradle | head -n 1)")"
+          gradle build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BluePackInventoryVideo-JAR
+          path: project/**/build/libs/*.jar
